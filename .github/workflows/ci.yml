@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -25,3 +28,31 @@ jobs:
       - run: npm run probe:gate05
       - run: npm run build
       - run: npm run typecheck
+
+  publish-contabo-release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: contabo-release-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish the tested commit for Contabo
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/main:refs/remotes/origin/main
+          if [[ "$(git rev-parse refs/remotes/origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit exists; skip this run."
+            exit 0
+          fi
+          if git ls-remote --exit-code origin refs/heads/contabo-release >/dev/null; then
+            git fetch origin refs/heads/contabo-release:refs/remotes/origin/contabo-release
+            git merge-base --is-ancestor refs/remotes/origin/contabo-release "$GITHUB_SHA"
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/contabo-release"
