@@ -4,7 +4,9 @@ import { readEnv } from "@/lib/config/env";
 export function AnalyticsScripts() {
   const env = readEnv();
   const ga4MeasurementId =
-    env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ?? env.GA4_MEASUREMENT_ID;
+    env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ??
+    env.GA4_MEASUREMENT_ID ??
+    "G-CZ04JDMFC4";
 
   return (
     <>
