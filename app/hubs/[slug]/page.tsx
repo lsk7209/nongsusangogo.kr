@@ -6,7 +6,7 @@ import {
   getOptionalDatabase,
   loadPublicPagesSafe,
 } from "@/lib/content/db-pages";
-import { getHub, getHubPages, hubs } from "@/lib/content/site-pages";
+import { getHub, getHubPages, hubs, priceLabels } from "@/lib/content/site-pages";
 import { createDatabase } from "@/lib/db/client";
 import {
   canExposePublicContentForDb,
@@ -73,7 +73,7 @@ export default async function HubPage({ params }: PageProps) {
       <section className="card-grid">
         {pages.map((page) => (
           <a className="card" href={`/items/${page.slug}`} key={page.slug}>
-            <span>{page.itemCode}</span>
+            <span>{priceLabels(page).state}</span>
             <h3>{page.title}</h3>
             <p>{page.summary}</p>
           </a>

@@ -5,6 +5,7 @@ export type PriceObservation = {
 
 export type SitePage = {
   slug: string;
+  priceKind?: "example";
   title: string;
   itemCode: string;
   itemName: string;
@@ -22,12 +23,13 @@ export type SitePage = {
 export const sitePages: SitePage[] = [
   {
     slug: "baechu-price",
-    title: "배추 오늘 시세와 전년 대비 흐름",
+    priceKind: "example",
+    title: "배추 1포기 가격표 읽는 법: 예시 비교",
     itemCode: "KAMIS-BAECHU",
     itemName: "배추",
     category: "vegetable",
     status: "quality_passed",
-    summary: "전일, 전월 이동평균, 평년 값을 함께 보는 배추 시세 샘플입니다.",
+    summary: "배추 1포기 단위의 가상 가격표로, 서로 다른 시점의 숫자를 비교하는 방법을 설명합니다.",
     unit: "1포기",
     price: 3200,
     pricePerKg: null,
@@ -42,12 +44,13 @@ export const sitePages: SitePage[] = [
   },
   {
     slug: "apple-price",
-    title: "사과 도매 시세와 평년 대비 흐름",
+    priceKind: "example",
+    title: "사과 10개 가격표 읽는 법: 예시 비교",
     itemCode: "KAMIS-APPLE",
     itemName: "사과",
     category: "fruit",
     status: "quality_passed",
-    summary: "도매 관측값을 기준으로 평년 대비 가격 위치를 비교합니다.",
+    summary: "사과 10개 단위의 가상 가격표입니다. 도매 관측값이 아니며 실제 시세는 공식 조회에서 확인하세요.",
     unit: "10개",
     price: 28000,
     pricePerKg: null,
@@ -62,12 +65,13 @@ export const sitePages: SitePage[] = [
   },
   {
     slug: "mu-price",
-    title: "무 시세 결측 구간 점검",
+    priceKind: "example",
+    title: "무 가격표에서 빠진 값 읽는 법: 예시 비교",
     itemCode: "KAMIS-MU",
     itemName: "무",
     category: "vegetable",
     status: "quality_passed",
-    summary: "결측값을 보간하지 않고 비교 가능한 지표만 분리해 보여줍니다.",
+    summary: "무 가격표에서 비어 있는 값을 임의로 채우지 않는 방법을 가상 수치로 설명합니다.",
     unit: "1개",
     price: null,
     pricePerKg: null,
@@ -102,13 +106,13 @@ export const hubs = [
     slug: "vegetable",
     title: "채소 시세 허브",
     category: "vegetable",
-    description: "채소 품목의 가격 흐름과 결측 구간을 비교합니다.",
+    description: "채소 가격표 읽는 법과 빠진 값의 예시를 확인하세요. 실제 조사 가격은 공식 자료에서 확인합니다.",
   },
   {
     slug: "fruit",
     title: "과일 시세 허브",
     category: "fruit",
-    description: "과일 품목의 도매·소매 관측값을 검증 가능한 범위에서 봅니다.",
+    description: "과일 가격표의 비교 예시를 보고, 실제 도매·소매 가격은 각 거래 단위로 따로 조회하세요.",
   },
 ] as const;
 
@@ -154,3 +158,9 @@ function commonFaq(itemName: string) {
   ];
 }
 
+
+export function priceLabels(page: SitePage) {
+  return page.priceKind === "example"
+    ? { state: "가상 예시", amount: "예시 가격", chart: "예시 가격 비교" }
+    : { state: "검증된 관측값 미제공", amount: "가격 정보", chart: "가격 비교" };
+}

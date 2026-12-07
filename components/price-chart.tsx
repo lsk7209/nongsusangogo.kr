@@ -19,7 +19,7 @@ export function PriceChart({
             <div
               className="bar"
               style={{
-                width: `${Math.max(((observation.price ?? 0) / max) * 100, 4)}%`,
+                width: `${observation.price === null ? 0 : Math.max((observation.price / max) * 100, 4)}%`,
               }}
             />
           </div>

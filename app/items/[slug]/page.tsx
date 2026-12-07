@@ -5,13 +5,12 @@ import { Disclosure } from "@/components/disclosure";
 import { PriceChart } from "@/components/price-chart";
 import { PriceSourceGuide } from "@/components/price-source-guide";
 import { PriceTool } from "@/components/price-tool";
-import { WholesaleRetailGauge } from "@/components/wholesale-retail-gauge";
 import { readEnv } from "@/lib/config/env";
 import {
   findPublicPageSafe,
   getOptionalDatabase,
 } from "@/lib/content/db-pages";
-import { getQualityPassedPages } from "@/lib/content/site-pages";
+import { getQualityPassedPages, priceLabels } from "@/lib/content/site-pages";
 import { createDatabase } from "@/lib/db/client";
 import { canUseFixturePublicFallback } from "@/lib/gates/public-launch";
 
@@ -67,73 +66,56 @@ export default async function ItemPage({ params }: PageProps) {
     notFound();
   }
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Dataset",
-    name: page.title,
-    description: page.summary,
-    variableMeasured: page.activeSections,
-    isBasedOn: "KAMIS",
-  };
+  const labels = priceLabels(page);
+  const isExample = page.priceKind === "example";
 
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       <p className="eyebrow">{page.category}</p>
       <h1>{page.title}</h1>
       <p>{page.summary}</p>
 
       <section className="metric-grid" aria-label="price summary">
         <div className="metric">
-          <span>현재가</span>
+          <span>{labels.amount}</span>
           <strong>
-            {page.price === null
-              ? "결측"
+            {!isExample || page.price === null
+              ? "값 없음"
               : `${page.price.toLocaleString("ko-KR")}원`}
           </strong>
         </div>
         <div className="metric">
           <span>단위</span>
-          <strong>{page.unit}</strong>
+          <strong>{isExample ? page.unit : "확인 필요"}</strong>
         </div>
         <div className="metric">
           <span>상태</span>
-          <strong>참고 기준</strong>
+          <strong>{labels.state}</strong>
         </div>
       </section>
 
       <div className="section-stack">
         <section className="notice">
-          <p>
-            이 페이지의 가격 표시는 장보기 판단 구조를 설명하기 위한 참고
-            기준입니다. 실시간 API 가격은 출처와 이용 조건이 확인된 뒤 공개
-            범위를 분리해 표시합니다.
-          </p>
+          <p>{isExample ? "가상 수치이며 실제 조사 가격이 아닙니다." : "이 페이지에는 확인된 조사 가격을 표시하지 않습니다."}</p>
+          <p>실제 가격은 <a href="https://www.kamis.or.kr/customer/price/retail/period.do">aT KAMIS 소매가격 조회</a>에서 날짜·품목·등급·단위를 맞춰 확인하세요. 도매와 소매는 같은 거래 단위처럼 비교하지 마세요.</p>
         </section>
-        <section className="panel">
-          <h2>시계열 비교</h2>
-          <PriceChart observations={page.observations} />
-        </section>
-        <section className="panel">
-          <h2>가격 표시</h2>
-          <PriceTool
-            price={page.price}
-            unit={page.unit}
-            pricePerKg={page.pricePerKg}
-          />
-        </section>
-        <section className="panel">
-          <h2>도소매 참고 게이지</h2>
-          <WholesaleRetailGauge value={page.price === null ? 0 : 58} />
-        </section>
+        {isExample ? (
+          <>
+            <section className="panel">
+              <h2>{labels.chart}</h2>
+              <PriceChart observations={page.observations.map((row) => ({ ...row, label: row.label === "현재" ? "기준값 예시" : row.label + " 예시" }))} />
+            </section>
+            <section className="panel">
+              <h2>예시 가격의 단위 표시</h2>
+              <PriceTool price={page.price} unit={page.unit} pricePerKg={page.pricePerKg} />
+            </section>
+          </>
+        ) : null}
         <PriceSourceGuide itemName={page.itemName} />
         <AdSlot label="시세 페이지 광고 슬롯" />
-        {page.price === null ? (
+        {isExample && page.price === null ? (
           <section className="notice">
-            <p>현재 가격은 결측입니다. 결측값은 보간하지 않습니다.</p>
+            <p>예시의 기준값이 비어 있습니다. 비어 있는 값은 0이나 임의의 가격으로 채우지 않습니다.</p>
           </section>
         ) : null}
         <section className="panel">
