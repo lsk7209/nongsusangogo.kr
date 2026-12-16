@@ -170,7 +170,7 @@ export default function BlogPostPage({ params }: PageProps) {
   };
 
   return (
-    <main className="article-page" style={articleStyle}>
+    <main className="article-page" style={articleStyle} itemProp="articleBody">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
