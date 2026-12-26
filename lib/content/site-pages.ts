@@ -120,6 +120,11 @@ export function getQualityPassedPages() {
   return sitePages.filter((page) => page.status === "quality_passed");
 }
 
+export const categoryLabels: Record<string, string> = {
+  vegetable: "채소",
+  fruit: "과일",
+};
+
 export function getSitePage(slug: string) {
   return getQualityPassedPages().find((page) => page.slug === slug);
 }
@@ -143,7 +148,7 @@ function commonFaq(itemName: string) {
     {
       question: `${itemName} 가격은 어떤 기준으로 표시되나요?`,
       answer:
-        "현재 구현은 검증용 샘플 기준입니다. 실제 연동 후에는 조사일, 등급, 거래 구분, 지역 차원 확인 결과에 따라 표시 범위가 달라집니다.",
+        "이 페이지의 가격은 비교 방법을 설명하기 위한 예시입니다. 실제 시세는 KAMIS에서 조사일, 등급, 거래 구분, 지역을 확인해 주세요.",
     },
     {
       question: "결측 가격은 어떻게 처리하나요?",
@@ -153,7 +158,7 @@ function commonFaq(itemName: string) {
     {
       question: "원/kg 환산은 언제 활성화되나요?",
       answer:
-        "단위 의미와 무게 기준이 확인되면 정규화 구현을 교체해 활성화합니다. 확인 전에는 환산 결과를 공개하지 않습니다.",
+        "무게 기준이 확인되지 않은 품목은 원/kg 환산을 제공하지 않습니다. 포장 단위를 맞춘 뒤 직접 비교해 주세요.",
     },
   ];
 }

@@ -14,10 +14,16 @@ export function generateMetadata() {
   };
 }
 
-export default function BlogIndex() {
-  const posts = getPublishedEditorialPosts();
+type BlogIndexProps = {
+  searchParams: Promise<{ q?: string | string[] }>;
+};
+
+export default async function BlogIndex({ searchParams }: BlogIndexProps) {
+  const { q } = await searchParams;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 50) ?? "";
+  const posts = searchPosts(getPublishedEditorialPosts(), query);
   const [featuredPost, ...remainingPosts] = posts;
-  const filters = ["전체", "제철", "가격 읽기", "보관", "대체재"];
+  const filters = ["전체", "제철", "가격", "보관", "대체"];
 
   return (
     <main>
@@ -29,6 +35,27 @@ export default function BlogIndex() {
           장바구니 판단에 도움이 되는 글만 순차 공개합니다.
         </p>
       </header>
+
+      <nav className="filter-pills" aria-label="글 주제">
+        {filters.map((filter) => {
+          const value = filter === "전체" ? "" : filter;
+          return (
+            <a
+              aria-current={value === query ? "page" : undefined}
+              href={value ? `/blog?q=${encodeURIComponent(value)}` : "/blog"}
+              key={filter}
+            >
+              {filter}
+            </a>
+          );
+        })}
+      </nav>
+
+      {query ? (
+        <p role="status">
+          “{query}” 검색 결과 {posts.length}개
+        </p>
+      ) : null}
 
       {posts.length > 0 ? (
         <>
@@ -44,12 +71,6 @@ export default function BlogIndex() {
               대표 글 보기
             </a>
           </section>
-
-          <div className="filter-pills" aria-label="글 주제">
-            {filters.map((filter) => (
-              <span key={filter}>{filter}</span>
-            ))}
-          </div>
 
           <section className="blog-card-grid" aria-label="블로그 글 목록">
             {remainingPosts.map((post) => (
@@ -71,13 +92,35 @@ export default function BlogIndex() {
         </>
       ) : (
         <section className="panel">
-          <h2>공개 예정 글을 준비 중입니다</h2>
+          <h2>{query ? "맞는 글이 없습니다" : "공개 예정 글을 준비 중입니다"}</h2>
           <p>
-            품질 기준을 통과한 글만 예약 시간에 맞춰 공개합니다. 다음 공개
-            글은 농산물 장보기 판단에 바로 활용할 수 있는 형식으로 제공됩니다.
+            {query
+              ? "다른 품목 이름으로 검색하거나 전체 글을 둘러보세요."
+              : "품질 기준을 통과한 글만 예약 시간에 맞춰 공개합니다."}
           </p>
         </section>
       )}
     </main>
   );
+}
+
+function searchPosts(
+  posts: ReturnType<typeof getPublishedEditorialPosts>,
+  query: string,
+) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return posts;
+
+  return posts.filter((post) => {
+    const text = [
+      post.title,
+      post.subtitle,
+      post.category,
+      post.intent,
+      ...post.expandedKeywords,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
 }

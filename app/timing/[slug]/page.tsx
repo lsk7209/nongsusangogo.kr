@@ -34,6 +34,7 @@ export async function generateMetadata({
   if (!page) return {};
   return {
     ...buildKeywordSeo(page),
+    title: { absolute: buildKeywordSeo(page).title },
     alternates: { canonical: `${readEnv().SITE_URL}${page.path}` },
   };
 }

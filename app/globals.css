@@ -234,7 +234,13 @@ p {
   margin-top: 18px;
 }
 
-.filter-pills span {
+.filter-pills a[aria-current="page"] {
+  background: var(--accent);
+  color: #fffdf8;
+}
+
+.filter-pills a {
+  text-decoration: none;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(255, 253, 248, 0.72);
