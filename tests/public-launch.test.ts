@@ -27,18 +27,14 @@ describe("public launch exposure policy", () => {
     vi.unstubAllEnvs();
   });
 
-  it("blocks fixture pages and sitemap entries in production before launch", async () => {
+  it("lists articles but no sample pages in production before launch", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
     await expect(loadPublicPagesSafe()).resolves.toEqual([]);
     await expect(loadKeywordPagesSafe()).resolves.toEqual([]);
-    await expect(sitemap()).resolves.toEqual([]);
-    await expect(robots()).resolves.toMatchObject({
-      rules: {
-        userAgent: "*",
-        disallow: "/",
-      },
-    });
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls).toContain("https://nongsusangogo.kr/blog");
+    expect(urls.filter((url) => /\/(items|timing|guide|learn)\//.test(url))).toEqual([]);
   });
 
   it("allows published DB pages when DB gate decisions pass", async () => {
@@ -61,14 +57,10 @@ describe("public launch exposure policy", () => {
     );
   });
 
-  it("keeps env-only robots blocked before launch", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-
-    const result = await robots();
-
-    expect(result.rules).toEqual({
-      userAgent: "*",
-      disallow: "/",
+  it("lets crawlers in but keeps the API out", () => {
+    expect(robots()).toMatchObject({
+      rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+      sitemap: "https://nongsusangogo.kr/sitemap.xml",
     });
   });
 
@@ -86,9 +78,6 @@ describe("public launch exposure policy", () => {
     expect(sitemapEntries.map((entry) => entry.url)).not.toContain(
       "https://nongsusangogo.kr/items/baechu-price",
     );
-    await expect(robots()).resolves.toMatchObject({
-      sitemap: "https://nongsusangogo.kr/sitemap.xml",
-    });
   });
 
   it("keeps quality-passed DB pages hidden until drip-feed publishes them", async () => {
