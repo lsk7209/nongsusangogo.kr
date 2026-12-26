@@ -6,7 +6,7 @@ import { getKeywordPage, getKeywordPagesByIntent } from "@/lib/content/keyword-p
 import { canUseFixturePublicFallback } from "@/lib/gates/public-launch";
 import { buildKeywordSeo } from "@/lib/seo/adsense-metadata";
 
-type PageProps = { params: { slug: string } };
+type PageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   if (!canUseFixturePublicFallback()) {
@@ -16,10 +16,11 @@ export function generateStaticParams() {
   return getKeywordPagesByIntent("learn").map((page) => ({ slug: page.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
   if (!canUseFixturePublicFallback()) return {};
 
-  const page = getKeywordPage("learn", params.slug);
+  const page = getKeywordPage("learn", slug);
   if (!page) return {};
   return {
     ...buildKeywordSeo(page),
@@ -27,10 +28,11 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function LearnPage({ params }: PageProps) {
+export default async function LearnPage({ params }: PageProps) {
+  const { slug } = await params;
   if (!canUseFixturePublicFallback()) notFound();
 
-  const page = getKeywordPage("learn", params.slug);
+  const page = getKeywordPage("learn", slug);
   if (!page) notFound();
   return <KeywordPageView page={page} />;
 }
