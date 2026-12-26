@@ -15,9 +15,7 @@ import { createDatabase } from "@/lib/db/client";
 import { canUseFixturePublicFallback } from "@/lib/gates/public-launch";
 
 type PageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
@@ -33,9 +31,10 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
   const page = await findPublicPageSafe(
     getOptionalDatabase(createDatabase),
-    params.slug,
+    slug,
   );
 
   if (!page) {
@@ -57,9 +56,10 @@ export async function generateMetadata({
 }
 
 export default async function ItemPage({ params }: PageProps) {
+  const { slug } = await params;
   const page = await findPublicPageSafe(
     getOptionalDatabase(createDatabase),
-    params.slug,
+    slug,
   );
 
   if (!page) {

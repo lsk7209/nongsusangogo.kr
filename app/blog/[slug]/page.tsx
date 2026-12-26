@@ -15,17 +15,16 @@ export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 type PageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
   return getPublishedEditorialPosts().map((post) => ({ slug: post.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const post = getEditorialPost(params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getEditorialPost(slug);
 
   if (!post) {
     return {};
@@ -58,8 +57,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function BlogPostPage({ params }: PageProps) {
-  const post = getEditorialPost(params.slug);
+export default async function BlogPostPage({ params }: PageProps) {
+  const { slug } = await params;
+  const post = getEditorialPost(slug);
 
   if (!post) {
     notFound();

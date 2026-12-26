@@ -10,7 +10,7 @@ import { getOptionalDatabase } from "@/lib/content/db-pages";
 import { createDatabase } from "@/lib/db/client";
 import { buildKeywordSeo } from "@/lib/seo/adsense-metadata";
 
-type PageProps = { params: { event: string } };
+type PageProps = { params: Promise<{ event: string }> };
 
 export async function generateStaticParams() {
   const slugs = await getDbKeywordStaticParams(
@@ -25,10 +25,11 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  const { event } = await params;
   const page = await findKeywordPageSafe(
     getOptionalDatabase(createDatabase),
     "season",
-    params.event,
+    event,
   );
   if (!page) return {};
   return {
@@ -38,10 +39,11 @@ export async function generateMetadata({
 }
 
 export default async function SeasonPage({ params }: PageProps) {
+  const { event } = await params;
   const page = await findKeywordPageSafe(
     getOptionalDatabase(createDatabase),
     "season",
-    params.event,
+    event,
   );
   if (!page) notFound();
   return <KeywordPageView page={page} />;

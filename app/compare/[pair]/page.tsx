@@ -10,7 +10,7 @@ import { getOptionalDatabase } from "@/lib/content/db-pages";
 import { createDatabase } from "@/lib/db/client";
 import { buildKeywordSeo } from "@/lib/seo/adsense-metadata";
 
-type PageProps = { params: { pair: string } };
+type PageProps = { params: Promise<{ pair: string }> };
 
 export async function generateStaticParams() {
   const slugs = await getDbKeywordStaticParams(
@@ -25,10 +25,11 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  const { pair } = await params;
   const page = await findKeywordPageSafe(
     getOptionalDatabase(createDatabase),
     "compare",
-    params.pair,
+    pair,
   );
   if (!page) return {};
   return {
@@ -38,10 +39,11 @@ export async function generateMetadata({
 }
 
 export default async function ComparePage({ params }: PageProps) {
+  const { pair } = await params;
   const page = await findKeywordPageSafe(
     getOptionalDatabase(createDatabase),
     "compare",
-    params.pair,
+    pair,
   );
   if (!page) notFound();
   return <KeywordPageView page={page} />;

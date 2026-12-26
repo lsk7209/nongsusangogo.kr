@@ -14,9 +14,7 @@ import {
 } from "@/lib/gates/public-launch";
 
 type PageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateStaticParams() {
@@ -29,8 +27,9 @@ export async function generateStaticParams() {
   return hubs.map((hub) => ({ slug: hub.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const hub = getHub(params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const hub = getHub(slug);
 
   if (!hub) {
     return {};
@@ -46,13 +45,14 @@ export function generateMetadata({ params }: PageProps): Metadata {
 }
 
 export default async function HubPage({ params }: PageProps) {
+  const { slug } = await params;
   const db = getOptionalDatabase(createDatabase);
 
   if (!(await canExposePublicContentForDb(db))) {
     notFound();
   }
 
-  const hub = getHub(params.slug);
+  const hub = getHub(slug);
 
   if (!hub) {
     notFound();
@@ -63,7 +63,7 @@ export default async function HubPage({ params }: PageProps) {
   const pages =
     dbPages.length > 0 || !canUseFixturePublicFallback()
       ? dbPages
-      : getHubPages(params.slug);
+      : getHubPages(slug);
 
   return (
     <main>
