@@ -6,7 +6,13 @@ import {
   getOptionalDatabase,
   loadPublicPagesSafe,
 } from "@/lib/content/db-pages";
-import { getHub, getHubPages, hubs, priceLabels } from "@/lib/content/site-pages";
+import {
+  categoryLabels,
+  getHub,
+  getHubPages,
+  hubs,
+  priceLabels,
+} from "@/lib/content/site-pages";
 import { createDatabase } from "@/lib/db/client";
 import {
   canExposePublicContentForDb,
@@ -67,7 +73,7 @@ export default async function HubPage({ params }: PageProps) {
 
   return (
     <main>
-      <p className="eyebrow">{hub.category}</p>
+      <p className="eyebrow">{categoryLabels[hub.category]}</p>
       <h1>{hub.title}</h1>
       <p>{hub.description}</p>
       <section className="card-grid">

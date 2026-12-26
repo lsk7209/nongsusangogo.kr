@@ -5,7 +5,8 @@ import { readEnv } from "@/lib/config/env";
 import { loadKeywordPagesSafe } from "@/lib/content/db-keyword-pages";
 import { getOptionalDatabase, loadPublicPagesSafe } from "@/lib/content/db-pages";
 import { getPublishedEditorialPosts } from "@/lib/content/editorial-posts";
-import { hubs } from "@/lib/content/site-pages";
+import { intentLabels } from "@/lib/content/keyword-pages";
+import { categoryLabels, hubs } from "@/lib/content/site-pages";
 import { createDatabase } from "@/lib/db/client";
 import { buildReadinessReport } from "@/lib/gates/readiness";
 import { buildHomeSeo } from "@/lib/seo/adsense-metadata";
@@ -29,7 +30,8 @@ export default async function Home() {
   const pricePages = hasKamisApi ? pages : [];
   const featured = pricePages[0];
   const keywordPages = await loadKeywordPagesSafe(db);
-  const editorialPosts = getPublishedEditorialPosts().slice(0, 4);
+  const publishedPosts = getPublishedEditorialPosts();
+  const editorialPosts = publishedPosts.slice(0, 4);
   const readiness = buildReadinessReport();
 
   if (!featured && editorialPosts.length === 0) {
@@ -94,7 +96,7 @@ export default async function Home() {
       <section className="metric-grid" aria-label="quality metrics">
         <div className="metric">
           <span>공개 콘텐츠</span>
-          <strong>{editorialPosts.length}</strong>
+          <strong>{publishedPosts.length}</strong>
         </div>
         <div className="metric">
           <span>편집 기준</span>
@@ -133,7 +135,7 @@ export default async function Home() {
           <div className="card-grid">
             {hubs.map((hub) => (
               <a className="card" href={`/hubs/${hub.slug}`} key={hub.slug}>
-                <span>{hub.category}</span>
+                <span>{categoryLabels[hub.category]}</span>
                 <h3>{hub.title}</h3>
                 <p>{hub.description}</p>
               </a>
@@ -146,7 +148,7 @@ export default async function Home() {
             <div className="card-grid">
               {pricePages.map((page) => (
                 <a className="card" href={`/items/${page.slug}`} key={page.slug}>
-                  <span>{page.category}</span>
+                  <span>{categoryLabels[page.category]}</span>
                   <h3>{page.title}</h3>
                   <p>{page.summary}</p>
                 </a>
@@ -171,7 +173,7 @@ export default async function Home() {
           <div className="card-grid">
             {keywordPages.map((page) => (
               <a className="card" href={page.path} key={page.path}>
-                <span>{page.intent}</span>
+                <span>{intentLabels[page.intent]}</span>
                 <h3>{page.primaryKeyword}</h3>
                 <p>{page.searchSummary}</p>
               </a>

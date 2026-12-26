@@ -10,6 +10,7 @@ import {
   getPublishedEditorialPosts,
 } from "@/lib/content/editorial-posts";
 import { buildArticleSeo } from "@/lib/seo/adsense-metadata";
+import { withJosa } from "@/lib/content/josa";
 
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     ...seo,
+    title: { absolute: seo.title },
     alternates: {
       canonical: `${readEnv().SITE_URL}/blog/${post.slug}`,
     },
@@ -119,7 +121,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         keywords: [post.mainKeyword, ...post.expandedKeywords],
         image: `${siteUrl}${articleHero.src}`,
         datePublished: post.publishAt,
-        dateModified: reviewedAt,
+        dateModified: post.publishAt > reviewedAt ? post.publishAt : reviewedAt,
         isAccessibleForFree: true,
         wordCount,
         citation: post.externalSource.href,
@@ -202,12 +204,6 @@ export default async function BlogPostPage({ params }: PageProps) {
         </p>
       </section>
 
-      <section className="article-elements" aria-label="글 구성 요소">
-        {post.contentElements.map((element) => (
-          <span key={element}>{element}</span>
-        ))}
-      </section>
-
       <section className="panel article-data-card" id="decision-table">
         <h2>{post.mainKeyword} 판단표</h2>
         <p>
@@ -278,7 +274,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <p>
           {post.externalSource.label} 같은 공식 자료는 가격 흐름과 안전 기준을
           확인하는 출발점입니다. 다만 실제 장보기에서는 포장 단위, 보관 공간,
-          조리 일정이 함께 달라지므로 이 글은 {post.mainKeyword}을
+          조리 일정이 함께 달라지므로 이 글은 {withJosa(post.mainKeyword, "을", "를")}{" "}
           생활 기준으로 다시 풀어 설명합니다.
         </p>
       </section>
@@ -415,7 +411,7 @@ function buildScenarioRows(
   return [
     {
       situation: "오늘 바로 조리",
-      buyingRule: `${post.mainKeyword}이 높아도 소량 구매 가능`,
+      buyingRule: `${withJosa(post.mainKeyword, "이", "가")} 높아도 소량 구매 가능`,
       note: guidance.todayNote,
     },
     {
@@ -690,7 +686,7 @@ function buildArticleComparisonRows(
       {
         option: "보관성 대체재",
         bestFor: "잎채소 가격이 높거나 날씨 리스크가 클 때",
-        watch: "메뉴 성격이 바뀌므로 CTA나 내부 링크로 다음 행동을 안내해야 합니다.",
+        watch: "메뉴 성격이 바뀌므로 함께 쓸 양념과 조리법을 미리 정해 두세요.",
       },
     ],
     "weekly-market-note": [

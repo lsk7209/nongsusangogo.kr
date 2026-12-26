@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) return {};
   return {
     ...buildKeywordSeo(page),
+    title: { absolute: buildKeywordSeo(page).title },
     alternates: { canonical: `${readEnv().SITE_URL}${page.path}` },
   };
 }

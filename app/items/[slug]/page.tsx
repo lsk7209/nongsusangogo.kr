@@ -10,7 +10,7 @@ import {
   findPublicPageSafe,
   getOptionalDatabase,
 } from "@/lib/content/db-pages";
-import { getQualityPassedPages, priceLabels } from "@/lib/content/site-pages";
+import { categoryLabels, getQualityPassedPages, priceLabels } from "@/lib/content/site-pages";
 import { createDatabase } from "@/lib/db/client";
 import { canUseFixturePublicFallback } from "@/lib/gates/public-launch";
 
@@ -71,7 +71,7 @@ export default async function ItemPage({ params }: PageProps) {
 
   return (
     <main>
-      <p className="eyebrow">{page.category}</p>
+      <p className="eyebrow">{categoryLabels[page.category]}</p>
       <h1>{page.title}</h1>
       <p>{page.summary}</p>
 
